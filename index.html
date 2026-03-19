@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0a0a0c" id="themeColorMeta">
+  <meta name="apple-mobile-web-app-title" content="TypeScale">
+  <title>TypeScale</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta property="og:title" content="TypeScale">
+  <meta property="og:description" content="Typographic scale generator with Japanese font support">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&family=Sora:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-0: #0a0a0c;
+      --bg-1: #111114;
+      --bg-2: #191920;
+      --border: #222229;
+      --text-1: #f0f0f2;
+      --text-2: #77778a;
+      --accent: #c8ff73;
+      --accent-warm: #ffcb73;
+      --accent-sub: rgba(200,255,115,.09);
+      --accent-bdr: rgba(200,255,115,.22);
+      --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-pill: 999px;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'DM Sans', system-ui, sans-serif;
+      --serif: 'Instrument Serif', Georgia, serif;
+    }
+
+    [data-theme="light"] {
+      --bg-0: #f1f1f4;
+      --bg-1: #ffffff;
+      --bg-2: #eaeaef;
+      --border: #dcdce5;
+      --text-1: #0a0a0c;
+      --text-2: #6a6a80;
+      --accent: #4a7c00;
+      --accent-warm: #8a6400;
+      --accent-sub: rgba(74,124,0,.09);
+      --accent-bdr: rgba(74,124,0,.22);
+    }
+
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+
+    body {
+      background: var(--bg-0);
+      color: var(--text-1);
+      font-family: var(--sans);
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top,12px) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
+      transition: background .2s, color .2s;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 16px 96px;
+    }
+
+    /* ── Header ── */
+    .hdr {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      padding-top: 4px;
+    }
+    .hdr-title {
+      font-family: var(--serif);
+      font-size: 30px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+    }
+    .hdr-title .ac { color: var(--accent); }
+    .hdr-sub {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-top: 7px;
+    }
+    .icon-btn-round {
+      width: 40px; height: 40px;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      border-radius: var(--r-md);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-2);
+      transition: color .15s, border-color .15s;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .icon-btn-round:hover { color: var(--accent); border-color: var(--accent-bdr); }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 18px 18px 20px;
+      margin-bottom: 10px;
+      transition: background .2s, border-color .2s;
+    }
+
+    .lbl {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 14px;
+    }
+
+    /* ── Grid & Fields ── */
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .flbl {
+      font-family: var(--mono);
+      font-size: 9px; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--text-2);
+    }
+    .inp {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      color: var(--text-1);
+      font-family: var(--mono); font-size: 13px;
+      padding: 10px 12px; width: 100%;
+      outline: none;
+      transition: border-color .15s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .inp:focus { border-color: var(--accent-bdr); }
+    select.inp { cursor: pointer; }
+    input[type=text].inp { font-family: var(--sans); font-size: 13px; }
+
+    /* ── Ratio Chips ── */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-family: var(--mono); font-size: 10px; letter-spacing: .05em;
+      padding: 6px 11px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-2); color: var(--text-2);
+      cursor: pointer;
+      transition: background .1s, color .1s, border-color .1s;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .chip:hover { color: var(--text-1); border-color: var(--accent-bdr); }
+    .chip.active { background: var(--accent-sub); border-color: var(--accent-bdr); color: var(--accent); }
+
+    /* ── Unit Toggle ── */
+    .unit-wrap { display: flex; align-items: center; gap: 8px; }
+    .unit-toggle {
+      display: flex; gap: 3px;
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: var(--r-sm); padding: 3px;
+    }
+    .unit-btn {
+      font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+      padding: 5px 11px; border-radius: 5px;
+      border: none; background: transparent; color: var(--text-2);
+      cursor: pointer; transition: background .15s, color .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .unit-btn.active { background: var(--accent); color: #0a0a0c; }
+
+    /* ── Pair mode transitions ── */
+    #singleRow { overflow: hidden; transition: max-height .22s ease, opacity .2s; }
+    #pairRows  { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .22s ease, opacity .2s; }
+
+    /* ── Scale Steps ── */
+    .scale-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .scale-hdr .lbl { margin: 0; }
+
+    .step-list { display: flex; flex-direction: column; gap: 5px; }
+
+    .step {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .28s, transform .28s, border-color .15s;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .step.in { opacity: 1; transform: translateY(0); }
+    .step:hover { border-color: rgba(255,255,255,.08); }
+    .step.expanded { border-color: var(--accent-bdr); }
+
+    .step-main {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px;
+      min-height: 48px;
+    }
+    .step-tag {
+      font-family: var(--mono); font-size: 9px; letter-spacing: .13em;
+      text-transform: uppercase; color: var(--text-2);
+      width: 34px; flex-shrink: 0;
+    }
+    .step-prev {
+      flex: 1; overflow: hidden;
+      white-space: nowrap; text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+    .step-sz {
+      font-family: var(--mono); font-size: 10px; color: var(--text-2);
+      flex-shrink: 0; white-space: nowrap;
+    }
+    /* ── Pair mode step layout ── */
+    .pair-role {
+      font-family: var(--mono); font-size: 8px;
+      letter-spacing: .1em; text-transform: uppercase;
+      width: 14px; flex-shrink: 0; text-align: center; opacity: .7;
+    }
+    .pair-role.pri { color: var(--accent); }
+    .pair-role.sec { color: var(--text-2); }
+    .pair-fname {
+      font-family: var(--mono); font-size: 8px;
+      color: var(--text-2); opacity: .5;
+      white-space: nowrap; flex-shrink: 0;
+      max-width: 72px; overflow: hidden; text-overflow: ellipsis;
+    }
+    .step.pair-mode.expanded .step-detail { max-height: 100px; }
+    .step-chev {
+      color: var(--text-2); flex-shrink: 0;
+      opacity: .4; transition: transform .2s;
+      display: flex; align-items: center;
+    }
+    .step.expanded .step-chev { transform: rotate(180deg); }
+
+    .step-detail {
+      max-height: 0; overflow: hidden;
+      transition: max-height .22s ease;
+    }
+    .step.expanded .step-detail { max-height: 80px; }
+    .step-det-inner {
+      border-top: 1px solid var(--border);
+      padding: 11px 14px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .step.pair-mode .step-det-inner { grid-template-columns: repeat(5, 1fr); }
+    .det-item { display: flex; flex-direction: column; gap: 3px; }
+    .det-lbl {
+      font-family: var(--mono); font-size: 8px; letter-spacing: .15em;
+      text-transform: uppercase; color: var(--text-2);
+    }
+    .det-val {
+      font-family: var(--mono); font-size: 12px; color: var(--accent-warm);
+    }
+
+    /* ── CSS Output ── */
+    .css-out {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 13px 14px;
+      font-family: var(--mono); font-size: 11px; line-height: 1.75;
+      color: var(--text-2);
+      overflow-x: auto; white-space: pre;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 10px 16px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-2); color: var(--text-2);
+      cursor: pointer;
+      transition: color .15s, border-color .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:hover { color: var(--accent); border-color: var(--accent-bdr); }
+    .btn-accent {
+      background: var(--accent); color: #0a0a0c;
+      border-color: var(--accent);
+    }
+    .btn-accent:hover { opacity: .88; color: #0a0a0c; border-color: var(--accent); }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+
+    /* ── Collapsible ── */
+    .sec-toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .sec-toggle .chev { color: var(--text-2); opacity: .4; transition: transform .2s; }
+    .sec-toggle.open .chev { transform: rotate(180deg); }
+    .collap { max-height: 0; overflow: hidden; transition: max-height .28s ease; }
+    .collap.open { max-height: 1200px; }
+
+    /* ── Spacing Scale ── */
+    .sp-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 0; border-bottom: 1px solid var(--border);
+    }
+    .sp-row:last-child { border-bottom: none; }
+    .sp-lbl { font-family: var(--mono); font-size: 10px; color: var(--text-2); width: 72px; flex-shrink: 0; }
+    .sp-bar-wrap { flex: 1; height: 3px; background: var(--bg-2); border-radius: 2px; overflow: hidden; }
+    .sp-bar { height: 100%; background: var(--accent); border-radius: 2px; opacity: .45; }
+    .sp-val { font-family: var(--mono); font-size: 10px; color: var(--accent-warm); width: 58px; text-align: right; flex-shrink: 0; }
+
+    /* ── Presets ── */
+    .preset-input-row { display: flex; gap: 8px; margin-top: 14px; }
+    .preset-input-row .inp { flex: 1; font-family: var(--sans); }
+    .preset-list { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+    .preset-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+    .preset-info { flex: 1; min-width: 0; }
+    .preset-name { font-family: var(--mono); font-size: 11px; color: var(--text-1); }
+    .preset-meta { font-family: var(--mono); font-size: 9px; color: var(--text-2); margin-top: 2px; }
+    .p-acts { display: flex; gap: 5px; }
+    .p-btn {
+      width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border); border-radius: var(--r-sm);
+      background: transparent; color: var(--text-2);
+      cursor: pointer; transition: color .15s, border-color .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .p-btn:hover { color: var(--accent); border-color: var(--accent-bdr); }
+    .p-btn.del:hover { color: #ff6b6b; border-color: rgba(255,107,107,.3); }
+    .no-presets { font-family: var(--mono); font-size: 10px; color: var(--text-2); padding: 8px 0; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 32px; left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--accent); color: #0a0a0c;
+      font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 10px 22px; border-radius: var(--r-pill);
+      pointer-events: none; opacity: 0;
+      transition: opacity .15s, transform .15s;
+      z-index: 200; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── Divider ── */
+    .div { height: 1px; background: var(--border); margin: 14px 0; }
+
+    /* ── SVG icons inline ── */
+    svg { display: block; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <header class="hdr">
+    <div>
+      <div class="hdr-title">Type<span class="ac">Scale</span></div>
+      <div class="hdr-sub">Typographic Scale Generator</div>
+    </div>
+    <button class="icon-btn-round" id="themeBtn" aria-label="Toggle theme" title="Toggle theme">
+      <svg id="themeIco" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Scale Controls -->
+  <div class="card">
+    <div class="lbl">Scale Controls</div>
+    <div class="row-2">
+      <div class="field">
+        <div class="flbl">Base Size (px)</div>
+        <input type="number" class="inp" id="baseInp" value="16" min="8" max="64" step="1" inputmode="decimal">
+      </div>
+      <div class="field">
+        <div class="flbl">Ratio</div>
+        <input type="number" class="inp" id="ratioInp" value="1.333" min="1.001" max="2.5" step="0.001" inputmode="decimal">
+      </div>
+    </div>
+    <div class="lbl" style="margin-bottom:10px">Ratio Presets</div>
+    <div class="chips" id="chipList"></div>
+  </div>
+
+  <!-- Font Controls -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="lbl" style="margin:0">Font Controls</div>
+      <div class="unit-toggle" id="pairToggle">
+        <button class="unit-btn active" data-pair="false">Single</button>
+        <button class="unit-btn" data-pair="true">Pair</button>
+      </div>
+    </div>
+    <!-- Single mode -->
+    <div id="singleRow">
+      <div class="row-2">
+        <div class="field">
+          <div class="flbl">Family</div>
+          <select class="inp" id="fontSel"></select>
+          <div id="fontLoading" class="flbl" style="display:none;margin-top:5px">Loading font…</div>
+        </div>
+        <div class="field">
+          <div class="flbl">Weight</div>
+          <select class="inp" id="wgtSel">
+            <option value="300">Light 300</option>
+            <option value="400">Regular 400</option>
+            <option value="500">Medium 500</option>
+            <option value="600">Semi 600</option>
+            <option value="700">Bold 700</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <!-- Pair mode -->
+    <div id="pairRows">
+      <div class="row-2">
+        <div class="field">
+          <div class="flbl">Primary · Headings</div>
+          <select class="inp" id="fontSelPri"></select>
+          <div id="fontLoadingPri" class="flbl" style="display:none;margin-top:5px">Loading font…</div>
+        </div>
+        <div class="field">
+          <div class="flbl">Weight</div>
+          <select class="inp" id="wgtSelPri">
+            <option value="300">Light 300</option>
+            <option value="400">Regular 400</option>
+            <option value="500">Medium 500</option>
+            <option value="600">Semi 600</option>
+            <option value="700">Bold 700</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-2" style="margin-top:10px">
+        <div class="field">
+          <div class="flbl">Secondary · Body</div>
+          <select class="inp" id="fontSelSec"></select>
+          <div id="fontLoadingSec" class="flbl" style="display:none;margin-top:5px">Loading font…</div>
+        </div>
+        <div class="field">
+          <div class="flbl">Weight</div>
+          <select class="inp" id="wgtSelSec">
+            <option value="300">Light 300</option>
+            <option value="400">Regular 400</option>
+            <option value="500">Medium 500</option>
+            <option value="600">Semi 600</option>
+            <option value="700">Bold 700</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <div class="flbl">Preview Text</div>
+      <div class="chips" id="langChips" style="margin-bottom:8px">
+        <button class="chip active" data-lang="en">English</button>
+        <button class="chip" data-lang="ja">日本語</button>
+        <button class="chip" data-lang="mixed">Mixed</button>
+      </div>
+      <input type="text" class="inp" id="prevInp" value="The quick brown fox" maxlength="120">
+    </div>
+  </div>
+
+  <!-- Type Scale Preview -->
+  <div style="margin-bottom:10px">
+    <div class="scale-hdr">
+      <div class="lbl">Type Scale</div>
+      <div class="unit-toggle" id="unitToggle">
+        <button class="unit-btn active" data-unit="px">px</button>
+        <button class="unit-btn" data-unit="rem">rem</button>
+      </div>
+    </div>
+    <div class="step-list" id="stepList"></div>
+  </div>
+
+  <!-- CSS Output -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="lbl" style="margin:0" id="codeFmtLbl">CSS Variables</div>
+      <div class="unit-toggle" id="fmtToggle">
+        <button class="unit-btn active" data-fmt="css">CSS</button>
+        <button class="unit-btn" data-fmt="tailwind">TW</button>
+        <button class="unit-btn" data-fmt="scss">SCSS</button>
+      </div>
+    </div>
+    <div class="css-out" id="cssOut"></div>
+    <div class="btn-row">
+      <button class="btn" id="copyCssBtn">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2 2v1"/></svg>
+        <span id="copyBtnLbl">Copy CSS</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Spacing Scale -->
+  <div class="card">
+    <div class="sec-toggle" id="spToggle">
+      <div class="lbl" style="margin:0">Spacing Scale</div>
+      <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="collap" id="spContent">
+      <div class="div"></div>
+      <div id="spRows"></div>
+      <div class="btn-row">
+        <button class="btn" id="copySpBtn">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy Spacing
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Presets -->
+  <div class="card">
+    <div class="sec-toggle" id="presToggle">
+      <div class="lbl" style="margin:0">Saved Presets</div>
+      <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="collap" id="presContent">
+      <div class="div"></div>
+      <div class="preset-input-row">
+        <input type="text" class="inp" id="presNameInp" placeholder="Name this preset…" maxlength="40">
+        <button class="btn btn-accent" id="savePresBtn">Save</button>
+      </div>
+      <div class="preset-list" id="presList"></div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const STEPS = [
+  { label: 'XS',   exp: -2, css: '--text-xs'   },
+  { label: 'SM',   exp: -1, css: '--text-sm'   },
+  { label: 'Base', exp:  0, css: '--text-base' },
+  { label: 'MD',   exp:  1, css: '--text-md'   },
+  { label: 'LG',   exp:  2, css: '--text-lg'   },
+  { label: 'XL',   exp:  3, css: '--text-xl'   },
+  { label: '2XL',  exp:  4, css: '--text-2xl'  },
+  { label: '3XL',  exp:  5, css: '--text-3xl'  },
+];
+
+const RATIOS = [
+  { name: 'Minor 2nd',   value: 1.067 },
+  { name: 'Major 2nd',   value: 1.125 },
+  { name: 'Minor 3rd',   value: 1.200 },
+  { name: 'Major 3rd',   value: 1.250 },
+  { name: 'Perfect 4th', value: 1.333 },
+  { name: 'Aug 4th',     value: 1.414 },
+  { name: 'Perfect 5th', value: 1.500 },
+  { name: 'Golden',      value: 1.618 },
+];
+
+const FONTS = [
+  // Latin
+  { name: 'DM Sans',          stack: "'DM Sans', sans-serif",               group: 'latin' },
+  { name: 'Instrument Serif', stack: "'Instrument Serif', serif",            group: 'latin' },
+  { name: 'Playfair Display', stack: "'Playfair Display', serif",            group: 'latin' },
+  { name: 'Sora',             stack: "'Sora', sans-serif",                   group: 'latin' },
+  { name: 'Outfit',           stack: "'Outfit', sans-serif",                 group: 'latin' },
+  { name: 'Manrope',          stack: "'Manrope', sans-serif",                group: 'latin' },
+  { name: 'JetBrains Mono',   stack: "'JetBrains Mono', monospace",          group: 'latin' },
+  { name: 'System UI',        stack: 'system-ui, -apple-system, sans-serif', group: 'latin' },
+  { name: 'Georgia',          stack: 'Georgia, serif',                       group: 'latin' },
+  // Japanese
+  { name: 'Noto Sans JP',        stack: "'Noto Sans JP', sans-serif",        group: 'japanese' },
+  { name: 'Noto Serif JP',       stack: "'Noto Serif JP', serif",            group: 'japanese' },
+  { name: 'Zen Kaku Gothic New', stack: "'Zen Kaku Gothic New', sans-serif", group: 'japanese' },
+  { name: 'Shippori Mincho',     stack: "'Shippori Mincho', serif",          group: 'japanese' },
+  { name: 'M PLUS 1p',           stack: "'M PLUS 1p', sans-serif",           group: 'japanese' },
+  { name: 'M PLUS Rounded 1c',   stack: "'M PLUS Rounded 1c', sans-serif",   group: 'japanese' },
+];
+
+const PAIR_SPLIT_EXP = 2; // steps with exp >= this use primary (heading) font
+
+// ── Dynamic font loading ───────────────────────────────────────────────────────
+
+const _loadedFonts = new Set();
+
+function loadFont(fontName) {
+  const f = FONTS.find(f => f.name === fontName);
+  if (!f || f.group !== 'japanese' || _loadedFonts.has(fontName)) return Promise.resolve();
+  _loadedFonts.add(fontName);
+  const urlName = encodeURIComponent(fontName).replace(/%20/g, '+');
+  const href = `https://fonts.googleapis.com/css2?family=${urlName}:wght@300;400;500;600;700&display=swap`;
+  const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+  document.head.appendChild(link);
+  return document.fonts.ready;
+}
+
+const SP_LABELS = ['--space-1','--space-2','--space-3','--space-4',
+                   '--space-5','--space-6','--space-7','--space-8'];
+
+const LANG_PRESETS = {
+  en:    'The quick brown fox',
+  ja:    '東京の空の下、新しい一日が始まる',
+  mixed: 'Discover 東京 — Where Tradition Meets Innovation',
+};
+
+const STATE_KEY   = 'tsg_state';
+const PRESETS_KEY = 'tsg_presets';
+const THEME_KEY   = 'tsg_theme';
+
+// ── State ─────────────────────────────────────────────────────────────────────
+
+const defaults = {
+  base: 16, ratio: 1.333,
+  font: 'DM Sans', fontStack: "'DM Sans', sans-serif",
+  weight: 400, previewText: 'The quick brown fox', unit: 'px', previewLang: 'en',
+  pairMode: false,
+  fontPri: 'DM Sans', fontStackPri: "'DM Sans', sans-serif", weightPri: 700,
+  fontSec: 'DM Sans', fontStackSec: "'DM Sans', sans-serif", weightSec: 400,
+  codeFormat: 'css',
+};
+
+let S = loadState();
+
+function loadState() {
+  try { return { ...defaults, ...JSON.parse(localStorage.getItem(STATE_KEY) || '{}') }; }
+  catch { return { ...defaults }; }
+}
+function persistState() {
+  try { localStorage.setItem(STATE_KEY, JSON.stringify({
+    base: S.base, ratio: S.ratio, font: S.font, fontStack: S.fontStack,
+    weight: S.weight, previewText: S.previewText, unit: S.unit, previewLang: S.previewLang,
+    pairMode: S.pairMode,
+    fontPri: S.fontPri, fontStackPri: S.fontStackPri, weightPri: S.weightPri,
+    fontSec: S.fontSec, fontStackSec: S.fontStackSec, weightSec: S.weightSec,
+    codeFormat: S.codeFormat,
+  })); } catch {}
+}
+
+// ── Math ──────────────────────────────────────────────────────────────────────
+
+function lineHeight(px, group) {
+  if (group === 'japanese') {
+    if (px < 14) return 2.00;
+    if (px < 18) return 1.85;
+    if (px < 24) return 1.75;
+    if (px < 36) return 1.60;
+    if (px < 56) return 1.40;
+    return 1.25;
+  }
+  if (px < 14) return 1.75;
+  if (px < 18) return 1.60;
+  if (px < 24) return 1.45;
+  if (px < 36) return 1.30;
+  if (px < 56) return 1.15;
+  return 1.05;
+}
+
+function calcScale() {
+  const f    = FONTS.find(f => f.name === S.font);
+  const grp  = f ? f.group : 'latin';
+  const fPri = S.pairMode ? (FONTS.find(f => f.name === S.fontPri) || { group: 'latin' }) : null;
+  const fSec = S.pairMode ? (FONTS.find(f => f.name === S.fontSec) || { group: 'latin' }) : null;
+  return STEPS.map(s => {
+    const px  = S.base * Math.pow(S.ratio, s.exp);
+    const rem = px / 16;
+    const stepGrp = S.pairMode
+      ? (s.exp >= PAIR_SPLIT_EXP ? fPri.group : fSec.group)
+      : grp;
+    const lh    = lineHeight(px, stepGrp);
+    const lhPri = S.pairMode ? lineHeight(px, fPri.group) : null;
+    const lhSec = S.pairMode ? lineHeight(px, fSec.group) : null;
+    return { ...s, px, rem, lh, lhPri, lhSec };
+  });
+}
+
+function calcSpacing() {
+  return SP_LABELS.map((lbl, i) => {
+    const px  = S.base * Math.pow(S.ratio, i);
+    const rem = px / 16;
+    return { lbl, px, rem };
+  });
+}
+
+function r(n, d = 3) { return parseFloat(n.toFixed(d)); }
+
+// ── Escape HTML ───────────────────────────────────────────────────────────────
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+
+let _toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+}
+
+// ── Clipboard ─────────────────────────────────────────────────────────────────
+
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = Object.assign(document.createElement('textarea'), {
+      value: text, style: 'position:fixed;opacity:0',
+    });
+    document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+}
+
+// ── CSS Generator ─────────────────────────────────────────────────────────────
+
+function cssText(scale) {
+  return ':root {\n' +
+    scale.map(s => {
+      const role = S.pairMode ? (s.exp >= PAIR_SPLIT_EXP ? ' · heading' : ' · body') : '';
+      return `  ${s.css}: ${r(s.rem,4)}rem; /* ${r(s.px,1)}px · lh ${s.lh}${role} */`;
+    }).join('\n') +
+    '\n}';
+}
+
+function spacingCssText(spacing) {
+  return ':root {\n' +
+    spacing.map(s => `  ${s.lbl}: ${r(s.rem,4)}rem; /* ${r(s.px,1)}px */`).join('\n') +
+    '\n}';
+}
+
+function tailwindText(scale) {
+  const lines = scale.map(s => {
+    const lh   = S.pairMode ? (s.exp >= PAIR_SPLIT_EXP ? s.lhPri : s.lhSec) : s.lh;
+    const role = S.pairMode ? (s.exp >= PAIR_SPLIT_EXP ? ' // heading' : ' // body') : '';
+    return `      '${s.label.toLowerCase()}': ['${r(s.rem,4)}rem', { lineHeight: '${lh}' }],${role}`;
+  });
+  return `// tailwind.config.js\nmodule.exports = {\n  theme: {\n    fontSize: {\n${lines.join('\n')}\n    },\n  },\n}`;
+}
+function tailwindSpacingText(spacing) {
+  const lines = spacing.map(s => `      '${s.lbl}': '${r(s.rem,4)}rem',`);
+  return `// tailwind.config.js\nmodule.exports = {\n  theme: {\n    spacing: {\n${lines.join('\n')}\n    },\n  },\n}`;
+}
+function scssText(scale) {
+  return scale.map(s => {
+    const lh   = S.pairMode ? (s.exp >= PAIR_SPLIT_EXP ? s.lhPri : s.lhSec) : s.lh;
+    const role = S.pairMode ? (s.exp >= PAIR_SPLIT_EXP ? ' · heading' : ' · body') : '';
+    return `$${s.css.slice(2)}: ${r(s.rem,4)}rem; // ${r(s.px,1)}px · lh ${lh}${role}`;
+  }).join('\n');
+}
+function scssSpacingText(spacing) {
+  return spacing.map(s => `$${s.lbl}: ${r(s.rem,4)}rem; // ${r(s.px,1)}px`).join('\n');
+}
+
+// ── Render: CSS Output ────────────────────────────────────────────────────────
+
+function renderCode(scale) {
+  const el = document.getElementById('cssOut');
+  if (S.codeFormat === 'tailwind') {
+    el.textContent = tailwindText(scale);
+  } else if (S.codeFormat === 'scss') {
+    el.textContent = scssText(scale);
+  } else {
+    const rows = scale.map(s => {
+      const role = S.pairMode ? (s.exp >= PAIR_SPLIT_EXP ? ' · heading' : ' · body') : '';
+      return `  <span style="color:var(--accent)">${s.css}</span>: ` +
+        `<span style="color:var(--accent-warm)">${r(s.rem,4)}rem</span>; ` +
+        `<span style="opacity:.45">/* ${r(s.px,1)}px · lh ${s.lh}${role} */</span>`;
+    });
+    el.innerHTML = `:root {\n${rows.join('\n')}\n}`;
+  }
+}
+
+// ── Render: Spacing ───────────────────────────────────────────────────────────
+
+function renderSpacing(spacing) {
+  const maxPx = spacing[spacing.length - 1].px || 1;
+  document.getElementById('spRows').innerHTML = spacing.map(s => `
+    <div class="sp-row">
+      <div class="sp-lbl">${s.lbl}</div>
+      <div class="sp-bar-wrap">
+        <div class="sp-bar" style="width:${Math.min(s.px / maxPx * 100, 100)}%"></div>
+      </div>
+      <div class="sp-val">${S.unit === 'px' ? `${r(s.px,1)}px` : `${r(s.rem,3)}rem`}</div>
+    </div>`).join('');
+}
+
+// ── Render: Steps ─────────────────────────────────────────────────────────────
+
+function renderSteps(scale) {
+  const list = document.getElementById('stepList');
+  list.innerHTML = scale.map((s, i) => {
+    const szLbl     = S.unit === 'px' ? `${r(s.px,1)}px` : `${r(s.rem,3)}rem`;
+    const previewPx = Math.min(s.px, 72);
+    const expSign   = s.exp >= 0 ? `+${s.exp}` : `${s.exp}`;
+    const txt       = esc(S.previewText || 'Aa');
+
+    const stepHTML = S.pairMode ? `
+      <div class="step-main" style="flex-direction:column;align-items:stretch;gap:0">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div class="step-tag">${esc(s.label)}</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="step-sz">${szLbl}</div>
+            <div class="step-chev">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="pair-role pri">H</div>
+          <div class="step-prev" style="font-family:${S.fontStackPri};font-weight:${S.weightPri};font-size:${previewPx}px;line-height:${s.lhPri};color:var(--text-1)">${txt}</div>
+          <div class="pair-fname">${esc(S.fontPri)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+          <div class="pair-role sec">B</div>
+          <div class="step-prev" style="font-family:${S.fontStackSec};font-weight:${S.weightSec};font-size:${previewPx}px;line-height:${s.lhSec};color:var(--text-1)">${txt}</div>
+          <div class="pair-fname">${esc(S.fontSec)}</div>
+        </div>
+      </div>
+      <div class="step-detail">
+        <div class="step-det-inner">
+          <div class="det-item"><div class="det-lbl">px</div><div class="det-val">${r(s.px,2)}</div></div>
+          <div class="det-item"><div class="det-lbl">rem</div><div class="det-val">${r(s.rem,4)}</div></div>
+          <div class="det-item"><div class="det-lbl">LH · H</div><div class="det-val">${s.lhPri}</div></div>
+          <div class="det-item"><div class="det-lbl">LH · B</div><div class="det-val">${s.lhSec}</div></div>
+          <div class="det-item"><div class="det-lbl">exp</div><div class="det-val">${expSign}</div></div>
+        </div>
+      </div>` : `
+      <div class="step-main">
+        <div class="step-tag">${esc(s.label)}</div>
+        <div class="step-prev" style="font-family:${S.fontStack};font-weight:${S.weight};font-size:${previewPx}px;line-height:${s.lh};color:var(--text-1)">${txt}</div>
+        <div class="step-sz">${szLbl}</div>
+        <div class="step-chev">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+      <div class="step-detail">
+        <div class="step-det-inner">
+          <div class="det-item"><div class="det-lbl">px</div><div class="det-val">${r(s.px,2)}</div></div>
+          <div class="det-item"><div class="det-lbl">rem</div><div class="det-val">${r(s.rem,4)}</div></div>
+          <div class="det-item"><div class="det-lbl">lh</div><div class="det-val">${s.lh}</div></div>
+          <div class="det-item"><div class="det-lbl">exp</div><div class="det-val">${expSign}</div></div>
+        </div>
+      </div>`;
+
+    return `<div class="step${S.pairMode ? ' pair-mode' : ''}" data-i="${i}">${stepHTML}</div>`;
+  }).join('');
+
+  list.querySelectorAll('.step').forEach((el, i) => {
+    setTimeout(() => el.classList.add('in'), i * 32);
+    el.addEventListener('click', () => { el.classList.toggle('expanded'); });
+  });
+}
+
+// ── Render: Presets ───────────────────────────────────────────────────────────
+
+function getPresets() {
+  try { return JSON.parse(localStorage.getItem(PRESETS_KEY) || '[]'); } catch { return []; }
+}
+function putPresets(p) { try { localStorage.setItem(PRESETS_KEY, JSON.stringify(p)); } catch {} }
+
+function renderPresets() {
+  const presets = getPresets();
+  const list = document.getElementById('presList');
+  if (!presets.length) {
+    list.innerHTML = '<div class="no-presets">No saved presets yet</div>';
+    return;
+  }
+  list.innerHTML = presets.map((p, i) => `
+    <div class="preset-item">
+      <div class="preset-info">
+        <div class="preset-name">${esc(p.name)}</div>
+        <div class="preset-meta">${p.pairMode
+          ? `${p.base}px · ${p.ratio} · ${esc(p.fontPri||p.font)} + ${esc(p.fontSec||p.font)}`
+          : `${p.base}px · ${p.ratio} · ${esc(p.font)} · ${p.weight}`
+        }</div>
+      </div>
+      <div class="p-acts">
+        <button class="p-btn load-p" data-i="${i}" title="Load">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.2"/></svg>
+        </button>
+        <button class="p-btn del del-p" data-i="${i}" title="Delete">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>`).join('');
+
+  list.querySelectorAll('.load-p').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const p = getPresets()[+btn.dataset.i];
+      if (!p) return;
+      Object.assign(S, {
+        base: p.base, ratio: p.ratio, font: p.font, fontStack: p.fontStack,
+        weight: p.weight, previewLang: p.previewLang || 'en',
+        previewText: p.previewText || LANG_PRESETS[p.previewLang || 'en'],
+        pairMode: p.pairMode || false,
+        fontPri: p.fontPri || 'DM Sans', fontStackPri: p.fontStackPri || "'DM Sans', sans-serif", weightPri: p.weightPri || 700,
+        fontSec: p.fontSec || 'DM Sans', fontStackSec: p.fontStackSec || "'DM Sans', sans-serif", weightSec: p.weightSec || 400,
+      });
+      document.getElementById('baseInp').value  = p.base;
+      document.getElementById('ratioInp').value = p.ratio;
+      document.getElementById('fontSel').value  = p.font;
+      document.getElementById('wgtSel').value   = p.weight;
+      document.getElementById('prevInp').value  = S.previewText;
+      document.getElementById('fontSelPri').value = S.fontPri;
+      document.getElementById('wgtSelPri').value  = S.weightPri;
+      document.getElementById('fontSelSec').value = S.fontSec;
+      document.getElementById('wgtSelSec').value  = S.weightSec;
+      syncPairUI();
+      const indicator = document.getElementById('fontLoading');
+      indicator.style.display = 'block';
+      Promise.all([loadFont(p.font), loadFont(S.fontPri), loadFont(S.fontSec)])
+        .then(() => { indicator.style.display = 'none'; render(); });
+      syncChips();
+      syncLangChips();
+      toast('Preset loaded');
+    });
+  });
+
+  list.querySelectorAll('.del-p').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const p = getPresets();
+      p.splice(+btn.dataset.i, 1);
+      putPresets(p);
+      renderPresets();
+      toast('Preset deleted');
+    });
+  });
+}
+
+// ── Chips sync ────────────────────────────────────────────────────────────────
+
+function syncChips() {
+  document.querySelectorAll('#chipList .chip').forEach(c => {
+    c.classList.toggle('active', parseFloat(c.dataset.v) === S.ratio);
+  });
+}
+
+function syncLangChips() {
+  document.querySelectorAll('#langChips .chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.lang === S.previewLang);
+  });
+}
+
+// ── Pair UI sync ──────────────────────────────────────────────────────────────
+
+function syncPairUI() {
+  const sRow = document.getElementById('singleRow');
+  const pRow = document.getElementById('pairRows');
+  document.querySelectorAll('#pairToggle .unit-btn').forEach(b =>
+    b.classList.toggle('active', (b.dataset.pair === 'true') === S.pairMode));
+  if (S.pairMode) {
+    sRow.style.maxHeight = '0'; sRow.style.opacity = '0';
+    pRow.style.maxHeight = '300px'; pRow.style.opacity = '1';
+  } else {
+    sRow.style.maxHeight = '200px'; sRow.style.opacity = '1';
+    pRow.style.maxHeight = '0'; pRow.style.opacity = '0';
+  }
+}
+
+// ── Theme ─────────────────────────────────────────────────────────────────────
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeColorMeta').setAttribute('content', theme === 'dark' ? '#0a0a0c' : '#f1f1f4');
+  const ico = document.getElementById('themeIco');
+  ico.innerHTML = theme === 'dark'
+    ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    : '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+}
+
+// ── Main Render ───────────────────────────────────────────────────────────────
+
+function render() {
+  const scale   = calcScale();
+  const spacing = calcSpacing();
+  renderSteps(scale);
+  renderCode(scale);
+  renderSpacing(spacing);
+  persistState();
+}
+
+// ── Code format UI sync ───────────────────────────────────────────────────────
+
+function syncCodeFmt() {
+  const fmtLabels  = { css: 'CSS Variables', tailwind: 'Tailwind Config', scss: 'SCSS Variables' };
+  const copyLabels = { css: 'Copy CSS', tailwind: 'Copy TW', scss: 'Copy SCSS' };
+  document.getElementById('codeFmtLbl').textContent = fmtLabels[S.codeFormat];
+  document.getElementById('copyBtnLbl').textContent = copyLabels[S.codeFormat];
+  document.querySelectorAll('#fmtToggle .unit-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.fmt === S.codeFormat));
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+
+function init() {
+  // Theme
+  const theme = localStorage.getItem(THEME_KEY) || 'dark';
+  applyTheme(theme);
+
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(t);
+    try { localStorage.setItem(THEME_KEY, t); } catch {}
+  });
+
+  // Ratio chips
+  const chipList = document.getElementById('chipList');
+  RATIOS.forEach(rt => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.dataset.v = rt.value;
+    btn.textContent = rt.name;
+    btn.addEventListener('click', () => {
+      S.ratio = rt.value;
+      document.getElementById('ratioInp').value = rt.value;
+      syncChips(); render();
+    });
+    chipList.appendChild(btn);
+  });
+  syncChips();
+
+  // Font selector with optgroups
+  const fontSel = document.getElementById('fontSel');
+  ['latin', 'japanese'].forEach(grp => {
+    const og = document.createElement('optgroup');
+    og.label = grp === 'latin' ? 'Latin' : 'Japanese';
+    FONTS.filter(f => f.group === grp).forEach(f => {
+      const o = document.createElement('option');
+      o.value = f.name; o.textContent = f.name;
+      og.appendChild(o);
+    });
+    fontSel.appendChild(og);
+  });
+  fontSel.value = S.font;
+
+  // Build optgroups for pair font selectors
+  ['fontSelPri', 'fontSelSec'].forEach(id => {
+    const sel = document.getElementById(id);
+    ['latin', 'japanese'].forEach(grp => {
+      const og = document.createElement('optgroup');
+      og.label = grp === 'latin' ? 'Latin' : 'Japanese';
+      FONTS.filter(f => f.group === grp).forEach(f => {
+        const o = document.createElement('option');
+        o.value = f.name; o.textContent = f.name;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+  });
+  document.getElementById('fontSelPri').value = S.fontPri;
+  document.getElementById('wgtSelPri').value  = S.weightPri;
+  document.getElementById('fontSelSec').value = S.fontSec;
+  document.getElementById('wgtSelSec').value  = S.weightSec;
+
+  // Set initial pair UI without transition
+  const sRow = document.getElementById('singleRow');
+  const pRow = document.getElementById('pairRows');
+  sRow.style.transition = 'none'; pRow.style.transition = 'none';
+  syncPairUI();
+  syncCodeFmt();
+  requestAnimationFrame(() => { sRow.style.transition = ''; pRow.style.transition = ''; });
+
+  // If persisted font(s) are Japanese, load on startup
+  if (S.pairMode) {
+    loadFont(S.fontPri);
+    loadFont(S.fontSec);
+  } else if (S.font) {
+    const pf = FONTS.find(f => f.name === S.font);
+    if (pf && pf.group === 'japanese') loadFont(S.font);
+  }
+  document.getElementById('wgtSel').value   = S.weight;
+  document.getElementById('baseInp').value  = S.base;
+  document.getElementById('ratioInp').value = S.ratio;
+  document.getElementById('prevInp').value  = S.previewText;
+
+  // Input listeners
+  document.getElementById('baseInp').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    if (isFinite(v) && v >= 4 && v <= 128) { S.base = v; render(); }
+  });
+
+  document.getElementById('ratioInp').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    if (isFinite(v) && v > 1 && v <= 3) { S.ratio = v; syncChips(); render(); }
+  });
+
+  fontSel.addEventListener('change', e => {
+    const f = FONTS.find(f => f.name === e.target.value);
+    if (!f) return;
+    S.font = f.name; S.fontStack = f.stack;
+    const indicator = document.getElementById('fontLoading');
+    indicator.style.display = 'block';
+    loadFont(f.name).then(() => { indicator.style.display = 'none'; render(); });
+  });
+
+  document.getElementById('wgtSel').addEventListener('change', e => {
+    S.weight = +e.target.value; render();
+  });
+
+  // Pair mode toggle
+  document.querySelectorAll('#pairToggle .unit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      S.pairMode = btn.dataset.pair === 'true';
+      syncPairUI();
+      render();
+    });
+  });
+
+  // Pair font/weight selectors
+  document.getElementById('fontSelPri').addEventListener('change', e => {
+    const f = FONTS.find(f => f.name === e.target.value); if (!f) return;
+    S.fontPri = f.name; S.fontStackPri = f.stack;
+    const ind = document.getElementById('fontLoadingPri');
+    ind.style.display = 'block';
+    loadFont(f.name).then(() => { ind.style.display = 'none'; render(); });
+  });
+  document.getElementById('wgtSelPri').addEventListener('change', e => {
+    S.weightPri = +e.target.value; render();
+  });
+  document.getElementById('fontSelSec').addEventListener('change', e => {
+    const f = FONTS.find(f => f.name === e.target.value); if (!f) return;
+    S.fontSec = f.name; S.fontStackSec = f.stack;
+    const ind = document.getElementById('fontLoadingSec');
+    ind.style.display = 'block';
+    loadFont(f.name).then(() => { ind.style.display = 'none'; render(); });
+  });
+  document.getElementById('wgtSelSec').addEventListener('change', e => {
+    S.weightSec = +e.target.value; render();
+  });
+
+  document.getElementById('prevInp').addEventListener('input', e => {
+    S.previewText = e.target.value;
+    S.previewLang = 'custom';
+    syncLangChips();
+    render();
+  });
+
+  // Language preset chips
+  document.querySelectorAll('#langChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      S.previewLang = btn.dataset.lang;
+      S.previewText = LANG_PRESETS[S.previewLang];
+      document.getElementById('prevInp').value = S.previewText;
+      syncLangChips();
+      render();
+    });
+  });
+  syncLangChips();
+
+  // Unit toggle
+  document.querySelectorAll('#unitToggle .unit-btn').forEach(btn => {
+    if (btn.dataset.unit === S.unit) btn.classList.add('active');
+    else btn.classList.remove('active');
+    btn.addEventListener('click', () => {
+      S.unit = btn.dataset.unit;
+      document.querySelectorAll('#unitToggle .unit-btn').forEach(b =>
+        b.classList.toggle('active', b.dataset.unit === S.unit));
+      render();
+    });
+  });
+
+  // Code format toggle
+  document.querySelectorAll('#fmtToggle .unit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      S.codeFormat = btn.dataset.fmt;
+      syncCodeFmt();
+      render();
+    });
+  });
+
+  // Copy CSS/TW/SCSS
+  document.getElementById('copyCssBtn').addEventListener('click', async () => {
+    const scale = calcScale();
+    const text = S.codeFormat === 'tailwind' ? tailwindText(scale)
+               : S.codeFormat === 'scss'     ? scssText(scale)
+               : cssText(scale);
+    await copy(text);
+    toast(`${S.codeFormat === 'tailwind' ? 'TW' : S.codeFormat.toUpperCase()} copied`);
+  });
+
+  // Spacing toggle + copy
+  document.getElementById('spToggle').addEventListener('click', () => {
+    document.getElementById('spToggle').classList.toggle('open');
+    document.getElementById('spContent').classList.toggle('open');
+  });
+
+  document.getElementById('copySpBtn').addEventListener('click', async () => {
+    const spacing = calcSpacing();
+    const text = S.codeFormat === 'tailwind' ? tailwindSpacingText(spacing)
+               : S.codeFormat === 'scss'     ? scssSpacingText(spacing)
+               : spacingCssText(spacing);
+    await copy(text);
+    toast(`Spacing ${S.codeFormat === 'tailwind' ? 'TW' : S.codeFormat.toUpperCase()} copied`);
+  });
+
+  // Presets toggle + save
+  document.getElementById('presToggle').addEventListener('click', () => {
+    document.getElementById('presToggle').classList.toggle('open');
+    document.getElementById('presContent').classList.toggle('open');
+  });
+
+  document.getElementById('savePresBtn').addEventListener('click', () => {
+    const name = document.getElementById('presNameInp').value.trim();
+    if (!name) { toast('Enter a name first'); return; }
+    const presets = getPresets();
+    presets.unshift({
+      name,
+      base: S.base, ratio: S.ratio, font: S.font, fontStack: S.fontStack, weight: S.weight,
+      previewLang: S.previewLang, previewText: S.previewText,
+      pairMode: S.pairMode,
+      fontPri: S.fontPri, fontStackPri: S.fontStackPri, weightPri: S.weightPri,
+      fontSec: S.fontSec, fontStackSec: S.fontStackSec, weightSec: S.weightSec,
+    });
+    putPresets(presets);
+    document.getElementById('presNameInp').value = '';
+    renderPresets();
+    toast('Preset saved');
+  });
+
+  // Allow Enter on preset name input
+  document.getElementById('presNameInp').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('savePresBtn').click();
+  });
+
+  renderPresets();
+  render();
+}
+
+init();
+
+// ── Service Worker Registration ──────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

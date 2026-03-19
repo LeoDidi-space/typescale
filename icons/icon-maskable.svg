@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed background, text within inner 80% safe area -->
+  <rect width="512" height="512" fill="#0a0a0c"/>
+  <text x="256" y="316" text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="220" font-weight="700" fill="#c8ff73">Ts</text>
+</svg>
